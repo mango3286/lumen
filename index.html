@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lumen — визуальный клиент для Minecraft 1.21.11</title>
+  <meta name="description" content="Lumen — бесплатный визуальный клиент для Minecraft 1.21.11: Liquid Glass, снег и звёздное небо, свои анимации, косметика и высокий FPS." />
+  <meta property="og:title" content="Lumen — визуальный клиент для Minecraft" />
+  <meta property="og:description" content="Снег, звёздное небо, Liquid Glass, косметика и высокий FPS. Бесплатно." />
+  <meta property="og:image" content="img/menu.jpg" />
+  <link rel="icon" href="img/logo.png" />
+  <style>
+    :root { --bg: #050608; --card: rgba(255,255,255,.04); --line: rgba(255,255,255,.09); --text: #f2f4f8; --dim: #8f96a3; --ice: #9fd4ff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.55 "Segoe UI", Inter, system-ui, sans-serif; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+    .garland { position: fixed; top: 0; left: 0; right: 0; height: 24px; display: flex; justify-content: space-around; pointer-events: none; z-index: 21; }
+    .garland i { width: 8px; height: 11px; border-radius: 50% 50% 45% 45%; animation: bulb 1.6s ease-in-out infinite alternate; }
+    @keyframes bulb { from { opacity: .3; } to { opacity: 1; filter: drop-shadow(0 0 7px currentColor); } }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 34px 0 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+    .brand span { width: 34px; height: 34px; border-radius: 10px; background: #fff; color: #000; display: grid; place-items: center; font-weight: 800; }
+    nav .links { display: flex; gap: 24px; color: var(--dim); font-size: 15px; }
+    nav .links a:hover { color: var(--text); }
+    .hero { position: relative; padding: 80px 0 60px; }
+    .hero::before { content: ''; position: absolute; right: -200px; top: -120px; width: 700px; height: 700px; background: radial-gradient(circle, rgba(140,190,255,.14), transparent 65%); z-index: -1; }
+    .tag { display: inline-flex; gap: 8px; align-items: center; padding: 7px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); font-size: 14px; color: #dfe6f0; }
+    h1 { font-size: clamp(40px, 6.4vw, 76px); line-height: 1.04; letter-spacing: -.03em; margin: 26px 0 22px; font-weight: 600; }
+    h1 em { font-style: italic; font-weight: 800; background: linear-gradient(90deg, #fff, var(--ice)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { max-width: 560px; color: var(--dim); font-size: 18px; }
+    .cta { display: flex; gap: 14px; align-items: center; margin-top: 34px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 28px; border-radius: 99px; font-weight: 700; font-size: 16px; transition: transform .15s, box-shadow .15s; }
+    .btn.white { background: #fff; color: #000; box-shadow: 0 8px 40px rgba(160,210,255,.25); }
+    .btn.white:hover { transform: translateY(-2px); box-shadow: 0 12px 50px rgba(160,210,255,.4); }
+    .btn.dark { border: 1px solid var(--line); background: var(--card); }
+    .meta { color: var(--dim); font-size: 13px; }
+    .shot { margin-top: 56px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 120px rgba(0,0,0,.6); }
+    .shot img { display: block; width: 100%; }
+    section { padding: 80px 0 20px; }
+    h2 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -.02em; margin-bottom: 12px; }
+    .sub { color: var(--dim); margin-bottom: 36px; max-width: 620px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card { padding: 24px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
+    .card b { display: block; font-size: 17px; margin-bottom: 6px; }
+    .card p { color: var(--dim); font-size: 15px; }
+    .card .ic { font-size: 22px; margin-bottom: 12px; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .gallery img { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+    .steps { counter-reset: s; display: grid; gap: 14px; }
+    .steps li { list-style: none; counter-increment: s; padding: 18px 22px 18px 64px; position: relative; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: #dfe6f0; }
+    .steps li::before { content: counter(s); position: absolute; left: 20px; top: 16px; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+    .steps small { display: block; color: var(--dim); margin-top: 4px; }
+    footer { padding: 70px 0 90px; color: var(--dim); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+  <div class="garland" id="garland"></div>
+
+  <div class="wrap">
+    <nav>
+      <div class="brand"><span>L</span>Lumen</div>
+      <div class="links"><a href="#features">Возможности</a><a href="#gallery">Скриншоты</a><a href="#install">Установка</a></div>
+    </nav>
+
+    <header class="hero">
+      <span class="tag">❄ Новогоднее обновление · Minecraft 1.21.11</span>
+      <h1>Визуалы, которые <em>цепляют.</em><br />FPS, который <em>решает.</em></h1>
+      <p class="lead">Lumen — бесплатный визуальный клиент для Minecraft: снег и звёздное небо, Liquid Glass, свои анимации, косметика и плавный FPS. Только визуал — без читов.</p>
+      <div class="cta">
+        <a class="btn white" id="download" href="https://github.com/mango3286/warm-visual/releases">⬇ Скачать Lumen</a>
+        <a class="btn dark" href="#install">Как установить</a>
+      </div>
+      <p class="meta" id="dlMeta" style="margin-top:14px">Windows 10/11 · бесплатно</p>
+      <div class="shot"><img src="img/launcher.jpg" alt="Лаунчер Lumen" /></div>
+    </header>
+
+    <section id="features">
+      <h2>Что внутри</h2>
+      <p class="sub">Больше 30 визуальных модулей. Всё включается в удобном меню и настраивается под себя.</p>
+      <div class="grid">
+        <div class="card"><div class="ic">❄</div><b>WorldTweaks</b><p>Вечная ночь, звёздное небо, падающие звёзды, снегопад и снег, который ложится на землю и свисает с краёв блоков.</p></div>
+        <div class="card"><div class="ic">◈</div><b>Liquid Glass</b><p>Стеклянный интерфейс с размытием, плавными анимациями и палитрами — от тёплого заката до зимней «Зимы».</p></div>
+        <div class="card"><div class="ic">✦</div><b>Косметика</b><p>Плащи, значок Lumen и другая косметика — её видят другие игроки Lumen.</p></div>
+        <div class="card"><div class="ic">⚡</div><b>Высокий FPS</b><p>Sodium, Lithium и другие оптимизации уже внутри. Ничего ставить не нужно.</p></div>
+        <div class="card"><div class="ic">◎</div><b>HUD и метки</b><p>Watermark, Keybinds, Potions, Cooldowns, TargetHUD, метки, BlockOverlay, таймер TNT и многое другое.</p></div>
+        <div class="card"><div class="ic">👥</div><b>Друзья и мульти-аккаунты</b><p>Список друзей и несколько окон игры с разными никами одной кнопкой.</p></div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <h2>Скриншоты</h2>
+      <p class="sub">Так выглядит Lumen в игре.</p>
+      <div class="gallery" id="galleryList">
+        <img src="img/snow-ground.jpg" alt="Снег на земле и сосульки" />
+        <img src="img/night-sky.jpg" alt="Звёздное небо и снегопад" />
+        <img src="img/menu.jpg" alt="Зимнее меню Lumen" />
+        <img src="img/lock.jpg" alt="Экран блокировки Lumen" />
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Установка за минуту</h2>
+      <p class="sub">Java и Minecraft отдельно ставить не нужно — лаунчер всё скачает сам.</p>
+      <ol class="steps">
+        <li>Скачай <b>Lumen.exe</b> кнопкой выше.</li>
+        <li>Запусти его. Если Windows покажет «Windows защитила ваш компьютер» — нажми «Подробнее» → «Выполнить в любом случае».<small>Так бывает со всеми новыми программами без платной цифровой подписи.</small></li>
+        <li>Зарегистрируйся в лаунчере: придумай ник и пароль.</li>
+        <li>Нажми «Играть». Первый запуск скачает игру — это займёт пару минут.<small>Дальше обновления Lumen приходят сами.</small></li>
+      </ol>
+    </section>
+
+    <footer>
+      <span>© 2026 Lumen · chapman team</span>
+      <span>Lumen не связан с Mojang и Microsoft. Minecraft — товарный знак Mojang AB.</span>
+    </footer>
+  </div>
+
+  <script>
+    // кнопка «Скачать» ведёт прямо на свежий Lumen.exe из последнего релиза с лаунчером
+    fetch('https://api.github.com/repos/mango3286/warm-visual/releases?per_page=30')
+      .then(r => r.json())
+      .then(list => {
+        for (const rel of list) {
+          if (rel.draft || rel.prerelease) continue;
+          const a = (rel.assets || []).find(x => x.name === 'Lumen.exe');
+          if (!a) continue;
+          document.getElementById('download').href = a.browser_download_url;
+          const mb = Math.round(a.size / 1048576);
+          const d = new Date(rel.published_at).toLocaleDateString('ru-RU');
+          document.getElementById('dlMeta').textContent = `Windows 10/11 · ${mb} МБ · обновлено ${d} · бесплатно`;
+          break;
+        }
+      }).catch(() => {});
+
+    // гирлянда
+    const g = document.getElementById('garland');
+    const cols = ['#ff4b4b', '#ffd24b', '#4bff8a', '#4bb8ff', '#d06bff'];
+    for (let i = 0; i < 30; i++) {
+      const b = document.createElement('i');
+      b.style.background = b.style.color = cols[i % cols.length];
+      b.style.animationDelay = (i * 0.37 % 1.6) + 's';
+      b.style.marginTop = (8 + 6 * Math.sin(i / 29 * Math.PI * 7)) + 'px';
+      g.appendChild(b);
+    }
+
+    // снегопад
+    const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+    let w, h;
+    function resize() { const d = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+    addEventListener('resize', resize); resize();
+    const flakes = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random(), p: Math.random() * 6.28 }));
+    let last = performance.now();
+    (function frame(now) {
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.y += dt * (0.03 + f.s * 0.08);
+        f.x += dt * (0.006 + 0.014 * Math.sin(now / 1000 * 0.7 + f.p)) * (0.4 + f.s);
+        if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+        if (f.x > 1.02) f.x -= 1.04;
+        const r = 0.6 + f.s * f.s * 3, x = f.x * w, y = f.y * h;
+        const gr = ctx.createRadialGradient(x, y, 0, x, y, r * 2);
+        gr.addColorStop(0, `rgba(245,250,255,${0.3 + f.s * 0.5})`);
+        gr.addColorStop(1, 'rgba(230,240,255,0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 6.283); ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    })(last);
+  </script>
+</body>
+</html>
