@@ -71,7 +71,7 @@
       <h1>Визуалы, которые <em>цепляют.</em><br />FPS, который <em>решает.</em></h1>
       <p class="lead">Lumen — бесплатный визуальный клиент для Minecraft: снег и звёздное небо, Liquid Glass, свои анимации, косметика и плавный FPS. Только визуал — без читов.</p>
       <div class="cta">
-        <a class="btn white" id="download" href="https://github.com/mango3286/warm-visual/releases">⬇ Скачать Lumen</a>
+        <a class="btn white" id="download" href="https://github.com/mango3286/lumen/releases">⬇ Скачать Lumen</a>
         <a class="btn dark" href="#install">Как установить</a>
       </div>
       <p class="meta" id="dlMeta" style="margin-top:14px">Windows 10/11 · бесплатно</p>
@@ -121,7 +121,7 @@
 
   <script>
     // кнопка «Скачать» ведёт прямо на свежий Lumen.exe из последнего релиза с лаунчером
-    fetch('https://api.github.com/repos/mango3286/warm-visual/releases?per_page=30')
+    fetch('https://api.github.com/repos/mango3286/lumen/releases?per_page=30')
       .then(r => r.json())
       .then(list => {
         for (const rel of list) {
