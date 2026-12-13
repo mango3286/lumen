@@ -1,0 +1,54 @@
+# Бот, который не даёт бесплатному проекту Supabase уснуть.
+# Supabase ставит Free-проект на паузу после ~7 дней без запросов к базе,
+# поэтому раз в день делаем один маленький запрос через публичный anon-ключ
+# (тот же, что зашит в лаунчер; service_role тут НЕ нужен).
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '17 6 * * *'   # каждый день в 06:17 UTC
+    - cron: '17 18 * * *'  # и в 18:17 UTC — на случай, если один запуск GitHub пропустит
+  workflow_dispatch: {}    # кнопка «Run workflow» для ручной проверки
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Запрос к базе Lumen
+        env:
+          SUPABASE_URL: https://gvtevwmkoxgmnpzabzth.supabase.co
+          # публичный anon-ключ (он же в config.json лаунчера) — не секрет
+          ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd2dGV2d21rb3hnbW5wemFienRoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NDg0MDUsImV4cCI6MjExMjQyNDQwNX0.GpqYM28SjgU-q1GT1Fc7THE6Fr_Ho_ije6no79_yTo0
+        run: |
+          set -e
+          code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 20 \
+            -H "apikey: $ANON" -H "Authorization: Bearer $ANON" \
+            "$SUPABASE_URL/rest/v1/profiles?select=nick&limit=1")
+          echo "Supabase ответил: HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::База не ответила 200 — возможно, проект на паузе. Зайди в supabase.com/dashboard и нажми Restore."
+            exit 1
+          fi
+
+  # GitHub сам выключает расписание, если в репозитории 60 дней не было коммитов.
+  # Раз в месяц (1-го числа) бот делает маленький коммит, чтобы расписание жило вечно.
+  heartbeat:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 6 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ежемесячный коммит
+        run: |
+          if [ "$(date -u +%d)" != "01" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "Не 1-е число — коммит не нужен"; exit 0
+          fi
+          date -u +%Y-%m-%dT%H:%M:%SZ > .github/heartbeat
+          git config user.name "lumen-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/heartbeat
+          git commit -m "keep-alive $(date -u +%Y-%m-%d)" || exit 0
+          git push
